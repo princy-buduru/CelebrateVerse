@@ -6,6 +6,7 @@ from dotenv import load_dotenv
 import os
 from flask import send_from_directory
 from werkzeug.utils import secure_filename
+import traceback
 
 # Load .env file
 load_dotenv()
@@ -192,20 +193,30 @@ def save_celebration():
     song_path = ""
 
     if song and song.filename != "":
+        try:
+            song_filename = secure_filename(song.filename)
 
-        song_filename = secure_filename(song.filename)
+            print("🎵 Song filename:", song_filename)
+            print("🎵 Song content type:", song.content_type)
 
-        song.save(
-            os.path.join(
-                celebration_folder,
-                song_filename
+            song.save(
+                os.path.join(
+                    celebration_folder,
+                    song_filename
+                )
             )
-        )
 
-        song_path = f"{celebration_id}/{song_filename}"
+            song_path = f"{celebration_id}/{song_filename}"
 
-        print("Song Saved:", song_filename)
+            print("✅ Song Saved:", song_filename)
 
+        except Exception as e:
+            print("❌ SONG ERROR:", str(e))
+            traceback.print_exc()
+            return jsonify({
+                "success": False,
+                "message": str(e)
+            }), 500
     # ----------------------------
     # Save Photos
     # ----------------------------
