@@ -1833,3 +1833,234 @@ button:disabled{
     margin-top:30px;
 
 }
+
+
+/* ==========================================================
+   Mobile Responsive Fix
+   Safe overrides for phones and small tablets
+   ========================================================== */
+
+@media (max-width: 768px) {
+
+    body {
+        padding: 15px;
+        width: 100%;
+        overflow-x: hidden;
+    }
+
+    .card {
+        width: 100%;
+        max-width: 100%;
+        padding: 22px 16px;
+        border-radius: 18px;
+    }
+
+    h1 {
+        font-size: 1.8rem;
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+    }
+
+    .subtitle,
+    p {
+        font-size: 16px;
+        line-height: 1.5;
+    }
+
+    .celebration-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .option-item {
+        font-size: 17px;
+        padding: 14px;
+    }
+
+    #letterInput,
+    .song-section input {
+        width: 100%;
+        font-size: 16px;
+    }
+
+    #dialogBox {
+        width: calc(100% - 30px);
+        max-width: 420px;
+        padding: 22px 16px;
+    }
+
+    #dialogButtons {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    #dialogButtons button {
+        width: 100%;
+    }
+
+    .receiver-page {
+        width: 100%;
+        min-height: 100vh;
+        padding: 16px;
+        overflow-x: hidden;
+    }
+
+    .receiver-container {
+        width: 100%;
+        max-width: 100%;
+        padding: 20px 14px;
+        gap: 18px;
+        border-radius: 20px;
+    }
+
+    .receiver-container h1 {
+        width: 100%;
+        font-size: 1.8rem;
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+    }
+
+    .receiver-container p {
+        width: 100%;
+        font-size: 16px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+    }
+
+    .receiver-envelope {
+        width: min(170px, 70vw);
+        height: auto;
+    }
+
+    .receiver-photo {
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        max-height: 65vh;
+        object-fit: cover;
+    }
+
+    .receiver-decoration {
+        width: 100px;
+        max-width: 25vw;
+        right: 4px;
+        bottom: 4px;
+    }
+
+    .letter-paper {
+        width: 100%;
+        max-width: 100%;
+        min-height: 300px;
+        max-height: 65vh;
+        padding: 28px 20px;
+    }
+
+    .letter-content {
+        font-size: 21px;
+        line-height: 1.65;
+        overflow-wrap: anywhere;
+    }
+
+    .letter-header h1 {
+        font-size: 1.7rem;
+    }
+
+    .vinyl-record {
+        width: min(180px, 65vw);
+        height: min(180px, 65vw);
+    }
+
+    .voice-mic {
+        font-size: min(100px, 25vw);
+    }
+
+    .end-heart {
+        font-size: min(80px, 22vw);
+    }
+
+    .song-title {
+        font-size: 23px;
+        overflow-wrap: anywhere;
+    }
+
+    .end-message {
+        font-size: 17px;
+        line-height: 1.5;
+    }
+
+    .end-buttons {
+        width: 100%;
+    }
+
+    .end-buttons button,
+    #continueButton {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .theme-page {
+        padding: 20px 14px;
+    }
+
+    .theme-title {
+        font-size: 1.7rem;
+    }
+
+    .theme-container {
+        grid-template-columns: 1fr;
+        width: 100%;
+    }
+
+    .theme-card {
+        width: 100%;
+    }
+
+    .navigation-buttons {
+        width: 100%;
+        gap: 12px;
+    }
+
+    .navigation-buttons button {
+        flex: 1;
+        min-width: 0;
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+}
+
+/* Extra-small phones */
+@media (max-width: 400px) {
+
+    body {
+        padding: 8px;
+    }
+
+    .card {
+        padding: 18px 12px;
+    }
+
+    .receiver-page {
+        padding: 8px;
+    }
+
+    .receiver-container {
+        padding: 16px 10px;
+    }
+
+    .receiver-container h1 {
+        font-size: 1.55rem;
+    }
+
+    .letter-paper {
+        padding: 24px 16px;
+    }
+
+    .letter-content {
+        font-size: 19px;
+    }
+
+    button {
+        font-size: 16px;
+        padding: 13px 20px;
+    }
+}
