@@ -98,7 +98,7 @@ function showReceiverSongScreen(){
     if(receiverCelebration.song){
 
         player.src =
-            `http://127.0.0.1:5000/uploads/${receiverCelebration.song}`;
+          `https://celebrateverse-iitm.onrender.com/uploads/${receiverCelebration.song}`;
 
     }
     playButton.addEventListener("click",function(){

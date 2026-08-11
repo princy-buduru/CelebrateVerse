@@ -45,7 +45,7 @@ async function loadReceiverCelebration() {
     try {
 
         const response = await fetch(
-            `http://127.0.0.1:5000/get-celebration/${celebrationId}`
+            `https://celebrateverse-iitm.onrender.com/get-celebration/${celebrationId}`
         );
 
         const data = await response.json();

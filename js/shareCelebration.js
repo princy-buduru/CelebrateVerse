@@ -65,7 +65,7 @@ async function saveCelebration() {
         }
 
         const response = await fetch(
-            "http://127.0.0.1:5000/save-celebration",
+            "https://celebrateverse-iitm.onrender.com/save-celebration",
             {
                 method: "POST",
 

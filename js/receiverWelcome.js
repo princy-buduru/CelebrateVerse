@@ -137,7 +137,7 @@ function showReceiverWelcomeScreen() {
             if(receiverCelebration.backgroundMusic){
 
                 backgroundPlayer.src =
-                    `http://127.0.0.1:5000/uploads/${receiverCelebration.backgroundMusic}`;
+                    `https://celebrateverse-iitm.onrender.com/uploads/${receiverCelebration.backgroundMusic}`;
 
                 backgroundPlayer.volume = 1;
 

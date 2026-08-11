@@ -85,7 +85,7 @@ function showReceiverVoiceScreen(){
     if(receiverCelebration.voiceMessage){
 
         player.src =
-            `http://127.0.0.1:5000/uploads/${receiverCelebration.voiceMessage}`;
+            `https://celebrateverse-iitm.onrender.com/uploads/${receiverCelebration.voiceMessage}`;
 
     }
     playButton.addEventListener("click",function(){

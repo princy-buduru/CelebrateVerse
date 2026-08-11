@@ -8,8 +8,7 @@ function showReceiverPhotosScreen(){
         receiverPhotos[receiverPhotoIndex];
 
     const photo =
-        `http://127.0.0.1:5000/uploads/${photoPath}`;
-
+        `https://celebrateverse-iitm.onrender.com/uploads/${photoPath}`;
     content.innerHTML = `
 
         <div
