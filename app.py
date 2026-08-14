@@ -1,41 +1,110 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, redirect
 from flask_cors import CORS
 from pymongo import MongoClient
+from supabase import create_client
 from bson.objectid import ObjectId
 from dotenv import load_dotenv
 import os
-from flask import send_from_directory
 from werkzeug.utils import secure_filename
 import traceback
 
 # Load .env file
 load_dotenv()
 
+# ==============================
 # Create Flask App
+# ==============================
+
 app = Flask(__name__)
 CORS(app)
 
-# Read MongoDB URI
+# ==============================
+# MongoDB
+# ==============================
+
 mongo_uri = os.getenv("MONGO_URI")
-print("✅MongoDB URI Loaded Successfully!")
-# Connect to MongoDB
+
+print("✅ MongoDB URI Loaded Successfully!")
+
 client = MongoClient(mongo_uri)
 
-print("✅Connected to MongoDB Atlas!")
-# Create CelebrateVerse Database
-db = client["celebrateverse"]
-UPLOAD_FOLDER = "uploads"
+print("✅ Connected to MongoDB Atlas!")
 
-app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+db = client["celebrateverse"]
+
+# ==============================
+# Supabase Storage
+# ==============================
+
+supabase_url = os.getenv("SUPABASE_URL")
+supabase_key = os.getenv("SUPABASE_KEY")
+
+supabase = create_client(
+    supabase_url,
+    supabase_key
+)
+
+SUPABASE_BUCKET = "celebrateverse-media"
+
+print("✅ Supabase Storage Connected!")
 
 print("🎉 CelebrateVerse Database Ready!")
 
+
+# ==============================
+# Upload File To Supabase
+# ==============================
+
+def upload_to_supabase(file, file_path):
+
+    try:
+
+        file_bytes = file.read()
+
+        supabase.storage.from_(SUPABASE_BUCKET).upload(
+            file_path,
+            file_bytes,
+            {
+                "content-type": file.content_type
+                or "application/octet-stream",
+
+                "upsert": "false"
+            }
+        )
+
+        print(
+            "✅ Uploaded to Supabase:",
+            file_path
+        )
+
+        return file_path
+
+    except Exception as e:
+
+        print(
+            "❌ Supabase upload error:",
+            str(e)
+        )
+
+        traceback.print_exc()
+
+        raise
+
+
+# ==============================
+# Home
+# ==============================
+
 @app.route("/")
-
-
 def home():
 
     return "CelebrateVerse Backend Running Successfully!"
+
+
+# ==============================
+# Save Celebration
+# ==============================
+
 @app.route("/save-celebration", methods=["POST"])
 def save_celebration():
 
@@ -50,14 +119,26 @@ def save_celebration():
     letter = request.form.get("letter")
 
     photos = request.files.getlist("photos")
+
     song = request.files.get("song")
     song_title = request.form.get("songTitle")
-    background_music = request.files.get("backgroundMusic")
+
+    background_music = request.files.get(
+        "backgroundMusic"
+    )
 
     background_music_title = request.form.get(
         "backgroundMusicTitle"
     )
-    voice_message = request.files.get("voiceMessage")
+
+    voice_message = request.files.get(
+        "voiceMessage"
+    )
+
+    # ----------------------------
+    # Print Received Files
+    # ----------------------------
+
     if voice_message:
 
         print(
@@ -68,6 +149,7 @@ def save_celebration():
     else:
 
         print("No Voice Message Received")
+
 
     if background_music:
 
@@ -83,16 +165,27 @@ def save_celebration():
 
     else:
 
-        print("No Background Music Received")
+        print(
+            "No Background Music Received"
+        )
+
+
     if song:
 
-        print("Song Received:", song.filename)
+        print(
+            "Song Received:",
+            song.filename
+        )
 
-        print("Song Title:", song_title)
+        print(
+            "Song Title:",
+            song_title
+        )
 
     else:
 
         print("No Song Received")
+
 
     # ----------------------------
     # MongoDB Collection
@@ -100,8 +193,9 @@ def save_celebration():
 
     celebrations = db["celebrations"]
 
+
     # ----------------------------
-    # Create Celebration First
+    # Create Celebration
     # ----------------------------
 
     document = {
@@ -116,109 +210,138 @@ def save_celebration():
 
     }
 
-    result = celebrations.insert_one(document)
+    result = celebrations.insert_one(
+        document
+    )
 
-    celebration_id = str(result.inserted_id)
+    celebration_id = str(
+        result.inserted_id
+    )
 
-    print("Celebration ID:", celebration_id)
-
-    # ----------------------------
-    # Create Celebration Folder
-    # ----------------------------
-
-    celebration_folder = os.path.join(
-
-        app.config["UPLOAD_FOLDER"],
-
+    print(
+        "Celebration ID:",
         celebration_id
-
     )
 
-    os.makedirs(
 
-        celebration_folder,
+    # ----------------------------
+    # Voice Message
+    # ----------------------------
 
-        exist_ok=True
-
-    )
-
-    print("Folder Created:", celebration_folder)
     voice_message_path = ""
 
-    if voice_message and voice_message.filename != "":
+    if (
+        voice_message
+        and voice_message.filename != ""
+    ):
 
         voice_filename = secure_filename(
             voice_message.filename
         )
 
-        voice_message.save(
-            os.path.join(
-                celebration_folder,
-                voice_filename
-            )
-        )
+        voice_message_path = upload_to_supabase(
 
-        voice_message_path = (
+            voice_message,
+
             f"{celebration_id}/{voice_filename}"
+
         )
 
         print(
-            "Voice Message Saved:",
+            "🎤 Voice Message Saved:",
             voice_filename
         )
 
+
+    # ----------------------------
+    # Background Music
+    # ----------------------------
+
     background_music_path = ""
 
-    if background_music and background_music.filename != "":
+    if (
+        background_music
+        and background_music.filename != ""
+    ):
 
         background_music_filename = secure_filename(
             background_music.filename
         )
 
-        background_music.save(
-            os.path.join(
-                celebration_folder,
-                background_music_filename
-            )
-        )
+        background_music_path = upload_to_supabase(
 
-        background_music_path = (
+            background_music,
+
             f"{celebration_id}/{background_music_filename}"
+
         )
 
         print(
-            "Background Music Saved:",
+            "🎶 Background Music Saved:",
             background_music_filename
         )
+
+
+    # ----------------------------
+    # Song
+    # ----------------------------
+
     song_path = ""
 
-    if song and song.filename != "":
+    if (
+        song
+        and song.filename != ""
+    ):
+
         try:
-            song_filename = secure_filename(song.filename)
 
-            print("🎵 Song filename:", song_filename)
-            print("🎵 Song content type:", song.content_type)
-
-            song.save(
-                os.path.join(
-                    celebration_folder,
-                    song_filename
-                )
+            song_filename = secure_filename(
+                song.filename
             )
 
-            song_path = f"{celebration_id}/{song_filename}"
+            print(
+                "🎵 Song filename:",
+                song_filename
+            )
 
-            print("✅ Song Saved:", song_filename)
+            print(
+                "🎵 Song content type:",
+                song.content_type
+            )
+
+            song_path = upload_to_supabase(
+
+                song,
+
+                f"{celebration_id}/{song_filename}"
+
+            )
+
+            print(
+                "🎵 Song Saved:",
+                song_filename
+            )
 
         except Exception as e:
-            print("❌ SONG ERROR:", str(e))
+
+            print(
+                "❌ SONG ERROR:",
+                str(e)
+            )
+
             traceback.print_exc()
+
             return jsonify({
+
                 "success": False,
+
                 "message": str(e)
+
             }), 500
+
+
     # ----------------------------
-    # Save Photos
+    # Photos
     # ----------------------------
 
     photo_paths = []
@@ -227,27 +350,27 @@ def save_celebration():
 
         if photo.filename != "":
 
-            filename = secure_filename(photo.filename)
-
-            photo.save(
-
-                os.path.join(
-
-                    celebration_folder,
-
-                    filename
-
-                )
-
+            filename = secure_filename(
+                photo.filename
             )
 
-            photo_paths.append(
+            photo_path = upload_to_supabase(
+
+                photo,
 
                 f"{celebration_id}/{filename}"
 
             )
 
-            print("Photo Saved:", filename)
+            photo_paths.append(
+                photo_path
+            )
+
+            print(
+                "📸 Photo Saved:",
+                filename
+            )
+
 
     # ----------------------------
     # Update MongoDB
@@ -256,66 +379,121 @@ def save_celebration():
     celebrations.update_one(
 
         {
-
             "_id": result.inserted_id
-
         },
 
         {
-
             "$set": {
 
                 "photos": photo_paths,
-                 "song": song_path,
+
+                "song": song_path,
 
                 "songTitle": song_title,
-                "backgroundMusic": background_music_path,
 
-                "backgroundMusicTitle": background_music_title,
-                "voiceMessage": voice_message_path
+                "backgroundMusic":
+                    background_music_path,
+
+                "backgroundMusicTitle":
+                    background_music_title,
+
+                "voiceMessage":
+                    voice_message_path
 
             }
-
         }
 
     )
 
-    print("🎉 Celebration Saved Successfully!")
+
+    print(
+        "🎉 Celebration Saved Successfully!"
+    )
+
 
     return jsonify({
 
         "success": True,
 
-        "celebrationId": celebration_id
+        "celebrationId":
+            celebration_id
 
     })
-@app.route("/get-celebration/<celebration_id>", methods=["GET"])
+
+
+# ==============================
+# Get Celebration
+# ==============================
+
+@app.route(
+    "/get-celebration/<celebration_id>",
+    methods=["GET"]
+)
 def get_celebration(celebration_id):
 
     celebration = db["celebrations"].find_one({
-        "_id": ObjectId(celebration_id)
+
+        "_id": ObjectId(
+            celebration_id
+        )
+
     })
+
 
     if not celebration:
 
         return jsonify({
+
             "success": False,
-            "message": "Celebration not found"
+
+            "message":
+                "Celebration not found"
+
         }), 404
 
-    celebration["_id"] = str(celebration["_id"])
+
+    celebration["_id"] = str(
+        celebration["_id"]
+    )
+
 
     return jsonify({
+
         "success": True,
+
         "celebration": celebration
+
     })
-@app.route("/uploads/<path:filename>")
+
+
+# ==============================
+# Serve Uploaded Files
+# ==============================
+
+@app.route(
+    "/uploads/<path:filename>"
+)
 def uploaded_file(filename):
 
-    return send_from_directory(
-        app.config["UPLOAD_FOLDER"],
-        filename
+    public_url = (
+
+        f"{supabase_url}/storage/v1/object/public/"
+
+        f"{SUPABASE_BUCKET}/{filename}"
+
     )
+
+    return redirect(
+        public_url
+    )
+
+
+# ==============================
+# Run Flask
+# ==============================
+
 if __name__ == "__main__":
 
-    app.run(debug=True)
+    app.run(
+        debug=True
+    )
